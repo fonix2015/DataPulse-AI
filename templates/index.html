@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataPulse AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary-red: #b21f1f; --dark-blue: #1a2a6c; }
+        body { font-family: 'Tajawal', sans-serif; background-color: #f4f7f6; margin: 0; display: flex; flex-direction: column; align-items: center; }
+        .header { background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-blue) 100%); color: white; width: 100%; padding: 35px 0; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .main-container { max-width: 600px; width: 92%; background: white; padding: 25px; border-radius: 20px; margin-top: -30px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
+        
+        /* صندوق البحث أولاً */
+        .search-area { background: #f9f9f9; padding: 20px; border-radius: 15px; margin-bottom: 20px; border: 1px solid #eee; }
+        input[type="text"] { width: 100%; padding: 15px; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; outline: none; box-sizing: border-box; text-align: center; }
+        
+        /* الخدمات ثانياً */
+        .services-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .service-card { border: 2px solid #eee; padding: 15px; border-radius: 12px; cursor: pointer; transition: 0.3s; background: white; }
+        .service-card i { font-size: 1.5rem; color: var(--dark-blue); margin-bottom: 8px; display: block; }
+        .service-card.active { border-color: var(--primary-red); background-color: #fff8f8; }
+        .full-row { grid-column: span 2; }
+
+        /* منطقة التخصيص الذكية */
+        .custom-options { background: #fff5f5; border: 1px dashed var(--primary-red); padding: 15px; border-radius: 10px; margin-bottom: 20px; display: none; animation: fadeIn 0.3s; }
+        .option-item { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; }
+        
+        .btn-pulse { background-color: var(--primary-red); color: white; border: none; padding: 18px; width: 100%; border-radius: 12px; font-size: 1.2rem; font-weight: bold; cursor: pointer; }
+        #result-area { margin-top: 15px; }
+        .download-btn { display: block; background-color: #28a745; color: white; padding: 15px; text-decoration: none; border-radius: 10px; font-weight: bold; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <i class="fas fa-microchip fa-3x"></i>
+        <h1>DataPulse AI</h1>
+    </div>
+
+    <div class="main-container">
+        <div class="search-area">
+            <strong>ضع الرابط هنا</strong>
+            <input type="text" id="pulse-url" placeholder="رابط يوتيوب، فيسبوك، إلخ...">
+        </div>
+        
+        <strong>اختر الخدمة</strong>
+        <div class="services-grid">
+            <div class="service-card active" onclick="updateUI(this, 'price')">
+                <i class="fas fa-search-dollar"></i><span>صيد الأسعار</span>
+            </div>
+            <div class="service-card" onclick="updateUI(this, 'influencer')">
+                <i class="fas fa-users-viewfinder"></i><span>رادار المؤثرين</span>
+            </div>
+        </div>
+
+        <div id="options-box" class="custom-options">
+            <div id="price-options">
+                <div class="option-item"><span>فلترة بكلمات (سعر، بكم، تفاصيل):</span><input type="checkbox" checked></div>
+                <div class="option-item"><span>استخراج أرقام الهواتف فقط:</span><input type="checkbox"></div>
+            </div>
+            <div id="influencer-options" style="display:none;">
+                <div class="option-item"><span>تحديد الحسابات الموثقة فقط:</span><input type="checkbox" checked></div>
+                <div class="option-item"><span>تحليل عدد المتابعين:</span><input type="checkbox"></div>
+            </div>
+        </div>
+
+        <button class="btn-pulse" id="pulse-btn"><i class="fas fa-bolt"></i> بدء النبض الآن</button>
+        <div id="result-area"></div>
+    </div>
+
+    <script>
+        let selectedService = 'صيد الأسعار';
+
+        function updateUI(el, type) {
+            document.querySelectorAll('.service-card').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            
+            const box = document.getElementById('options-box');
+            box.style.display = 'block';
+            
+            document.getElementById('price-options').style.display = (type === 'price') ? 'block' : 'none';
+            document.getElementById('influencer-options').style.display = (type === 'influencer') ? 'block' : 'none';
+            
+            selectedService = (type === 'price') ? 'صيد الأسعار' : 'رادار المؤثرين';
+        }
+
+        document.getElementById('pulse-btn').addEventListener('click', function() {
+            const btn = this;
+            const url = document.getElementById('pulse-url').value;
+            if (!url) { alert("أدخل الرابط!"); return; }
+
+            btn.disabled = true;
+            btn.innerHTML = "جاري التحليل...";
+
+            fetch('/start_pulse', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: url, service: selectedService })
+            })
+            .then(res => res.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.innerHTML = "بدء النبض الآن";
+                if(data.status === "success") {
+                    document.getElementById('result-area').innerHTML = `<a href="${data.file_url}" class="download-btn">📥 تحميل نتائج ${selectedService}</a>`;
+                }
+            });
+        });
+
+        // إظهار الخيارات الافتراضية عند التحميل
+        window.onload = () => document.getElementById('options-box').style.display = 'block';
+    </script>
+</body>
+</html>

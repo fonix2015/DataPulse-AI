@@ -1,0 +1,4 @@
+﻿User,Comment,Intent
+User_01,كم السعر؟,Purchase
+User_02,هل يوجد شحن لتركيا؟,Inquiry
+User_03,عاش، محتوى ممتاز,Engagement

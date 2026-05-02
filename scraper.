@@ -1,0 +1,13 @@
+import requests
+from bs4 import BeautifulSoup
+
+# 1. إرسال الطلب للموقع
+url = "https://en.wikipedia.org/wiki/Data_science"
+response = requests.get(url)
+
+# 2. تحويل الكود البرمجي للموقع إلى نص مفهوم
+soup = BeautifulSoup(response.text, 'html.parser')
+
+# 3. استخراج عنوان الصفحة وطباعته
+print("Page Title is: " + soup.title.string)
+
